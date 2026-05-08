@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Youssef Amr Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #1a1a1a;
+        }
+
+        .header {
+            background-color: gray;
+            color: whitesmoke;
+            height: 50px;
+            width: 100%;
+            padding-left: 10px;
+        }
+
+        .sname {
+            color: green;
+            padding: 0 10px;
+        }
+
+        .main {
+            height: calc(100vh - 50px);
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .display {
+            background: #333;
+            color: whitesmoke;
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #555;
+        }
+
+        #score-board {
+            margin-right: auto;
+            padding: 0 20px;
+            color: gold;
+        }
+
+        .display button {
+            padding: 8px 15px;
+            margin-left: 10px;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .display button:hover {
+            background-color: #0056b3;
+        }
+
+        .game-area {
+            flex-grow: 1;
+            background: black;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .screen {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+
+        .star {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background-color: yellow;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            cursor: pointer;
+            transition: background-color 0.1s;
+            animation: fall linear infinite;
+        }
+
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-100px);
+            }
+
+            100% {
+                transform: translateY(100vh);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>Youssef <span class="sname">Amr</span> Game</h1>
+    </div>
+
+    <div class="main">
+        <div class="display">
+            <div id="score-board">
+                <h2>Score: <span id="score">0</span></h2>
+            </div>
+
+            <Button id="startBtn">Start Game</Button>
+            <Button id="stopBtn">Stop Game</Button>
+            <Button id="replayBtn">Replay Game</Button>
+        </div>
+
+        <div class="game-area">
+            <div class="screen" id="gameScreen"></div>
+        </div>
+    </div>
+
+    <script>
+        const gameScreen = document.getElementById('gameScreen');
+        const scoreElement = document.getElementById('score');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const replayBtn = document.getElementById('replayBtn');
+
+        let score = 0;
+        let starGenerationInterval;
+        let isGameRunning = false;
+        let starCounter = 0;
+
+
+        function updateScore() {
+            score++;
+            scoreElement.textContent = score;
+        }
+
+
+        function createStar() {
+            if (!isGameRunning) return;
+
+            starCounter++;
+            const star = document.createElement('div');
+            star.classList.add('star');
+
+
+            const screenWidth = gameScreen.clientWidth;
+
+            star.style.left = `${Math.random() * (screenWidth - 30)}px`;
+
+            const duration = Math.random() * 10 + 10;
+            star.style.animationDuration = `${duration}s`;
+
+            gameScreen.appendChild(star);
+
+            star.addEventListener('click', function () {
+                if (isGameRunning) {
+                    updateScore();
+                    star.remove();
+                }
+            });
+
+            star.addEventListener('animationend', function () {
+                star.remove();
+            });
+        }
+
+        function startStarGeneration() {
+            if (starGenerationInterval) clearInterval(starGenerationInterval);
+
+            starGenerationInterval = setInterval(createStar, 1000);
+        }
+
+        function startGame() {
+            if (isGameRunning) return;
+            isGameRunning = true;
+
+            document.querySelectorAll('.star').forEach(star => {
+                star.style.animationPlayState = 'running';
+            });
+
+            startStarGeneration();
+        }
+
+        function stopGame() {
+            isGameRunning = false;
+            if (starGenerationInterval) clearInterval(starGenerationInterval);
+
+            document.querySelectorAll('.star').forEach(star => {
+                star.style.animationPlayState = 'paused';
+            });
+        }
+
+        function replayGame() {
+            stopGame();
+
+
+            document.querySelectorAll('.star').forEach(star => star.remove());
+
+
+            score = 0;
+            scoreElement.textContent = score;
+
+            startGame();
+        }
+
+        startBtn.addEventListener('click', startGame);
+        stopBtn.addEventListener('click', stopGame);
+        replayBtn.addEventListener('click', replayGame);
+
+
+        startGame();</script>
+</body>
+
+</html>
